@@ -51,7 +51,7 @@ header, .count, .table, .message, .keyboard, .end { position: relative; z-index:
 .help small { display: block; font-size: .78rem; font-weight: 400; }
 
 .table { flex: 1; width: 100%; display: flex; flex-direction: column; align-items: center; padding-top: clamp(4px, 3dvh, 32px); }
-.board { --tile: min(64px, (100vw - 24px - (var(--n) - 1) * var(--gap)) / var(--n), (100dvh - 500px) / 5 - var(--gap)); display: grid; gap: var(--gap); }
+.board { --tile: min(64px, (100vw - 24px - (var(--n) - 1) * var(--gap)) / var(--n), max(34px, (100dvh - 500px) / 5 - var(--gap))); display: grid; gap: var(--gap); }
 .row { display: flex; gap: var(--gap); }
 .tile { display: grid; place-items: center; width: var(--tile); height: var(--tile); font-size: calc(var(--tile) * .58); font-weight: 750; line-height: 1; text-transform: uppercase; border-radius: 6px; background: var(--water); border: 2px solid rgb(20 39 58 / .3); }
 .tile b { font-weight: inherit; }
@@ -122,7 +122,7 @@ header, .count, .table, .message, .keyboard, .end { position: relative; z-index:
   .round { padding: 0 12px 8px; }
   .sieve { height: clamp(72px, 14dvh, 130px); }
   .table { padding-top: 4px; }
-  .board { --tile: min(60px, (100vw - 24px - (var(--n) - 1) * var(--gap)) / var(--n), (100dvh - 432px) / 5 - var(--gap)); }
+  .board { --tile: min(60px, (100vw - 24px - (var(--n) - 1) * var(--gap)) / var(--n), max(34px, (100dvh - 432px) / 5 - var(--gap))); }
   .intro { padding-top: 14px; gap: 10px; }
   .legend { gap: 6px 14px; }
   /* The whole trail only shows at the end, once there is room for it. */
@@ -131,7 +131,7 @@ header, .count, .table, .message, .keyboard, .end { position: relative; z-index:
 }
 @media (max-width: 400px) { .lengths legend { display: none; } }
 @media (max-height: 760px) and (min-width: 861px) {
-  .board { --tile: min(56px, (100vw - 24px - (var(--n) - 1) * var(--gap)) / var(--n), (100dvh - 472px) / 5 - var(--gap)); }
+  .board { --tile: min(56px, (100vw - 24px - (var(--n) - 1) * var(--gap)) / var(--n), max(34px, (100dvh - 472px) / 5 - var(--gap))); }
   .intro { gap: 8px; line-height: 1.25; }
 }
 @media (prefers-reduced-motion: reduce) {

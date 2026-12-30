@@ -64,8 +64,8 @@ describe('storage', () => {
 
   it('imports the stats of the first version, and leaves them in place', () => {
     localStorage.setItem('wordle-stats', '{"2":3,"5":1,"loss":4}');
-    const stats = recordGame(loadStats(), game('chat', ['chat']));
-    expect(stats).toMatchObject({ wins: [1, 3, 0, 0, 1], losses: 4 });
+    const stats = recordGame(game('chat', ['chat']));
+    expect(stats).toEqual({ wins: [1, 3, 0, 0, 1], losses: 4 });
     expect(loadStats()).toEqual(stats);
     expect(localStorage.getItem('wordle-stats')).toBe('{"2":3,"5":1,"loss":4}');
   });
@@ -73,17 +73,21 @@ describe('storage', () => {
     localStorage.setItem('wordle-stats', old);
     expect(loadStats()).toMatchObject({ wins: [0, 0, 0, 0, 0], losses: 0 });
   });
-  it('counts a game once, and never a helped one', () => {
-    const won = game('chat', ['chat']);
-    const once = recordGame(loadStats(), won);
-    expect(recordGame(once, won)).toBe(once);
-    expect(recordGame(once, { ...won, id: 'g2', helped: true })).toBe(once);
+  it('counts each game once, whatever was finished in between', () => {
+    const short = game('chat', ['chat'], 'g1');
+    const long = game('riviere', ['riviere'], 'g2');
+    for (const played of [short, long, short, long]) {
+      saveGame(played);
+      recordGame(played);
+    }
+    expect(loadStats().wins[0]).toBe(2);
+    expect(recordGame({ ...game('chien', ['chien'], 'g3'), helped: true }).wins[0]).toBe(2);
   });
   it('resumes a saved game and refuses a damaged one', () => {
     const words = new Map([['chat', 'chat']]);
     saveGame(game('chat', ['lune']));
     expect(localStorage.getItem('tamis:game:fr-4')).not.toContain('chat');
-    expect(loadGame('fr', 4, words)).toEqual(game('chat', ['lune']));
+    expect(loadGame('fr', 4, words)).toEqual({ ...game('chat', ['lune']), counted: false });
     expect(loadGame('fr', 4, new Map())).toBeNull();
     localStorage.setItem('tamis:game:fr-4', '{"answer":"%%","guesses":[3]}');
     expect(loadGame('fr', 4, words)).toBeNull();

@@ -83,3 +83,23 @@ Verdict de Fable : bonne idée, mais les dix premières secondes sont vides, et 
 - La longueur par défaut est 6 : c'est là que le tri dure plusieurs essais. À 10 lettres, un seul essai laisse en médiane 2 mots.
 - L'aide « Ouvrir le tamis » s'ouvre à 8 mots, pour tenir sur un téléphone, et sort la partie des statistiques.
 - Le réglage minimum et maximum devient une longueur unique, de 4 à 10. Chaque longueur garde sa partie en cours.
+
+## Résultat
+
+Mesures du 30 décembre 2026, builds de production, même Chrome. Chargement en 390 × 844, réseau bridé (150 ms, 1,6 Mbit/s), processeur ralenti × 4, sans cache, trois passages.
+
+| | Avant | Après |
+|---|---|---|
+| Premier affichage | 2,1 s | 0,9 s |
+| Transféré à l'ouverture, dictionnaire compris | 306 Ko | 160 Ko |
+| Infractions axe-core, accueil et partie | 5 et 6 règles, dont 2 critiques | 0 |
+| Tests | aucun actif | 37 |
+| Failles `npm audit` | plusieurs, liées à Create React App | 0 |
+
+Chute des grains : 60 images par seconde ; processeur ralenti × 4, médiane 16,7 ms et 95e centile 33 ms. Contrastes du texte : 6,7 à 14,6.
+
+Captures dans [`captures/`](./captures) : mêmes moments, avant et après.
+
+Une relecture neuve du code a trouvé dix défauts, corrigés, dont trois sérieux : statistiques recomptées en changeant de longueur, Entrée qui réactivait le dernier bouton cliqué, mot joué deux fois pendant le chargement du dictionnaire.
+
+Restent à juger en main : un vrai téléphone, un vrai lecteur d'écran, le son, et le test des dix secondes par quelqu'un qui ne connaît pas le projet. En paysage sur téléphone, la page défile.

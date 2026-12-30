@@ -138,9 +138,9 @@ export class SieveScene {
   }
 
   /** Lets go of every grain whose word is not in `kept`. */
-  sift(kept: string[], delay: number, gold: boolean) {
+  sift(kept: string[], delay: number, gold: boolean, instant = false) {
     window.clearTimeout(this.sifting);
-    const calm = this.calm();
+    const calm = instant || this.calm();
     const apply = () => {
       const stay = new Set(kept);
       this.gold = gold;
@@ -232,6 +232,7 @@ export class SieveScene {
         moving = true;
       } else {
         grain.vy = 0;
+        grain.spelled = false;
         grain.x += (grain.toX - grain.x) * ease;
         grain.y += (grain.toY - grain.y) * ease;
         grain.size += (grain.toSize - grain.size) * ease;

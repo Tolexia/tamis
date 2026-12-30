@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { loadSettings, loadStats, saveSettings, type Settings } from './game/storage';
 import { LENGTHS, loadAnswers } from './game/words';
 import { texts } from './i18n';
@@ -12,6 +12,7 @@ export function App() {
   const [stats, setStats] = useState(loadStats);
   const [words, setWords] = useState<Words | null>(null);
   const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [about, setAbout] = useState(false);
   const { lang, length, sound } = settings;
   const t = texts[lang];
@@ -23,7 +24,7 @@ export function App() {
     saveSettings(next);
   };
 
-  const load = useCallback(() => {
+  useEffect(() => {
     let current = true;
     setFailed(false);
     loadAnswers(lang, length).then(
@@ -33,8 +34,7 @@ export function App() {
     return () => {
       current = false;
     };
-  }, [lang, length]);
-  useEffect(load, [load]);
+  }, [lang, length, attempt]);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -42,7 +42,11 @@ export function App() {
   }, [lang, t]);
 
   return (
-    <div className="app">
+    <div
+      className="app"
+      // A click leaves the focus alone, so that Enter still submits the word. Tab reaches every button.
+      onMouseDown={(event) => (event.target as Element).closest('button') && event.preventDefault()}
+    >
       <header>
         <h1>Tamis</h1>
         <p className="tagline">{t.tagline}</p>
@@ -75,7 +79,7 @@ export function App() {
           {failed ? (
             <>
               <p>{t.offline}</p>
-              <button type="button" className="primary" onClick={load}>{t.retry}</button>
+              <button type="button" className="primary" onClick={() => setAttempt(attempt + 1)}>{t.retry}</button>
             </>
           ) : (
             <p>{t.loading}</p>

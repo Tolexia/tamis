@@ -35,7 +35,7 @@ describe('playing', () => {
     expect(await screen.findByText(/Essai 1: T mal placée, A mal placée, B absente/)).toBeTruthy();
     await type('étage');
     await screen.findByText('Trouvé en 2 essais');
-    expect(screen.getByText(/étage/)).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Définition' }).getAttribute('href')).toContain(encodeURIComponent('étage'));
     expect(stats()).toMatchObject({ wins: [0, 1, 0, 0, 0], losses: 0 });
     cleanup();
     render(<App />);
@@ -71,6 +71,50 @@ describe('playing', () => {
     await userEvent.keyboard('{Control>}r{/Control}');
     await userEvent.click(screen.getByRole('button', { name: 'Valider' }));
     await screen.findByText('Trouvé en 2 essais');
+  });
+});
+
+describe('races and focus', () => {
+  /** Holds back the accepted words until `release` is called. */
+  const slowDictionary = () => {
+    const real = globalThis.fetch;
+    let release = () => {};
+    const gate = new Promise<void>((done) => (release = done));
+    vi.stubGlobal('fetch', async (url: string) => {
+      if (url.includes('accepted')) await gate;
+      return real(url);
+    });
+    return () => act(async () => { release(); await new Promise((r) => setTimeout(r, 60)); });
+  };
+
+  it('plays a word once when Enter is pressed twice during a lookup', async () => {
+    start('serpent', [], 'en');
+    const release = slowDictionary();
+    await open();
+    await userEvent.keyboard('walking{Enter}{Enter}');
+    await release();
+    expect(JSON.parse(localStorage.getItem('tamis:game:en-7')!).guesses).toEqual(['walking']);
+  });
+
+  it('drops the lookup of a word that was changed meanwhile', async () => {
+    // Not the length used above: a list is only fetched once.
+    start('different', [], 'en');
+    const release = slowDictionary();
+    await open();
+    await userEvent.keyboard('mountains{Enter}{Backspace}');
+    await release();
+    expect(JSON.parse(localStorage.getItem('tamis:game:en-9')!).guesses).toEqual([]);
+    expect(screen.getByText('Guess 1: MOUNTAIN')).toBeTruthy();
+  });
+
+  it('submits with Enter after a button was used', async () => {
+    start('chat', ['lune']);
+    await open();
+    const sound = screen.getByRole('button', { name: 'Activer le son' });
+    sound.focus();
+    await type('chat');
+    await screen.findByText('Trouvé en 2 essais');
+    expect(screen.getByRole('button', { name: 'Activer le son' })).toBeTruthy();
   });
 });
 

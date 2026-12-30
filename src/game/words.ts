@@ -1,7 +1,7 @@
 export type Lang = 'fr' | 'en';
 export const LENGTHS = [4, 5, 6, 7, 8, 9, 10];
 
-const files = import.meta.glob<string>('../words/*.txt', { query: '?url', import: 'default' });
+const files = import.meta.glob<string>('../words/*.txt', { query: '?url', import: 'default', eager: true });
 
 /** Letters as typed on the grid: no accent, no ligature, no case. */
 export function fold(text: string): string {
@@ -33,8 +33,7 @@ export function decodeAnswers(text: string): Map<string, string> {
 }
 
 async function load(name: string): Promise<string> {
-  const url = await files[`../words/${name}.txt`]();
-  const response = await fetch(url);
+  const response = await fetch(files[`../words/${name}.txt`]);
   if (!response.ok) throw new Error(`${name}: ${response.status}`);
   return response.text();
 }

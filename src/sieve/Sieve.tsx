@@ -48,7 +48,7 @@ export function Sieve({ gameId, steps, spellings, won, revealTime, children }: P
       // A resumed game shows its sieve as it was left.
       const resumed = steps.length > 1;
       current.fill(steps[0], !resumed, spellings);
-      if (resumed) current.sift(steps.at(-1)!, 0, won);
+      if (resumed) current.sift(steps.at(-1)!, 0, won, true);
     } else if (shown.current.count !== steps.length) {
       current.sift(steps.at(-1)!, revealTime, won);
     }

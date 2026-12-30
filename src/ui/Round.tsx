@@ -29,6 +29,7 @@ type Action =
   | { type: 'letter'; letter: string }
   | { type: 'erase' }
   | { type: 'refuse'; message: string }
+  | { type: 'wait'; message: string }
   | { type: 'play'; word: string; helped: boolean }
   | { type: 'peek' }
   | { type: 'start'; game: Game };
@@ -46,6 +47,8 @@ function reduce(state: State, action: Action): State {
       return { ...state, draft: draft.slice(0, -1), message: '' };
     case 'refuse':
       return { ...state, message: action.message, refused: state.refused + 1 };
+    case 'wait':
+      return { ...state, message: action.message };
     case 'peek':
       return { ...state, game: { ...game, helped: true }, peeking: true, message: '' };
     case 'play': {
@@ -80,9 +83,8 @@ export function Round({ settings, answers, stats, onStats, t }: Props) {
 
   useEffect(() => saveGame(game), [game]);
   useEffect(() => {
-    const next = recordGame(stats, game);
-    if (next !== stats) onStats(next);
-  }, [game, stats, onStats]);
+    if (status(game) !== 'playing') onStats(recordGame(game));
+  }, [game, onStats]);
   // The full dictionary is only needed at the first guess: it loads after the first display.
   useEffect(() => void loadAccepted(lang, length).catch(() => {}), [lang, length]);
 
@@ -101,7 +103,12 @@ export function Round({ settings, answers, stats, onStats, t }: Props) {
     if (ended && fresh) again.current?.focus();
   }, [ended, fresh]);
 
+  // The word being looked up. Typing, playing or leaving gives the lookup up.
+  const pending = useRef('');
+  useEffect(() => () => void (pending.current = ''), []);
+
   const play = useCallback((word: string, helped: boolean) => {
+    pending.current = '';
     dispatch({ type: 'play', word, helped });
     if (!sound) return;
     const kept = left.filter((other) => score(word, game.answer).join() === score(word, other).join()).length;
@@ -113,19 +120,29 @@ export function Round({ settings, answers, stats, onStats, t }: Props) {
     if (draft.length < length) return dispatch({ type: 'refuse', message: t.short(length) });
     if (game.guesses.includes(draft)) return dispatch({ type: 'refuse', message: t.repeated });
     if (!answers.has(draft)) {
+      if (pending.current === draft) return;
+      pending.current = draft;
+      const slow = window.setTimeout(() => pending.current === draft && dispatch({ type: 'wait', message: t.loading }), 250);
       try {
         const accepted = await loadAccepted(lang, length);
+        if (pending.current !== draft) return;
+        pending.current = '';
         if (!accepted.has(draft)) return dispatch({ type: 'refuse', message: t.unknown(draft) });
       } catch {
+        if (pending.current !== draft) return;
+        pending.current = '';
         return dispatch({ type: 'refuse', message: t.offline });
+      } finally {
+        window.clearTimeout(slow);
       }
     }
     play(draft, false);
   }, [draft, length, game.guesses, answers, lang, play, t]);
 
   const press = useCallback((key: string) => {
-    if (key === 'Enter') void submit();
-    else if (key === 'Backspace') dispatch({ type: 'erase' });
+    if (key === 'Enter') return void submit();
+    pending.current = '';
+    if (key === 'Backspace') dispatch({ type: 'erase' });
     else dispatch({ type: 'letter', letter: key });
   }, [submit]);
 
@@ -135,16 +152,22 @@ export function Round({ settings, answers, stats, onStats, t }: Props) {
       if (event.key === 'Enter') {
         // Enter on a focused button belongs to that button.
         if (!event.repeat && playing && !(event.target as Element).closest?.('button, a')) press('Enter');
-      } else if (event.key === 'Backspace') press('Backspace');
-      else if (/^[a-z]$/.test(fold(event.key))) press(fold(event.key));
+        return;
+      }
+      const key = event.key === 'Backspace' ? event.key : fold(event.key);
+      if (key !== 'Backspace' && !/^[a-z]$/.test(key)) return;
+      // Once typing starts, Enter must submit the word, not press the last button used.
+      if (playing && document.activeElement instanceof HTMLButtonElement) document.activeElement.blur();
+      press(key);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [press, playing]);
 
   const lastGuess = game.guesses.at(-1);
-  const spoken = lastGuess ? `${spellOut(t, lastGuess, score(lastGuess, game.answer))}. ${left.length} ${t.left(left.length)}.` : '';
   const spelling = answers.get(game.answer) ?? game.answer;
+  const outcome = playing ? '' : ` ${result === 'won' ? t.won(game.guesses.length) : t.lost}. ${t.answer} ${spelling}.`;
+  const spoken = lastGuess ? `${spellOut(t, lastGuess, score(lastGuess, game.answer))}. ${left.length} ${t.left(left.length)}.${outcome}` : '';
   const random = () => play(pick(left.filter((word) => !game.guesses.includes(word))), game.guesses.length > 0);
 
   return (
@@ -183,12 +206,13 @@ export function Round({ settings, answers, stats, onStats, t }: Props) {
         )}
       </div>
 
-      <p className="message" role="alert">{message}</p>
+      {/* The key makes the same message heard again when it is repeated. */}
+      <p className="message" role="alert"><span key={state.refused}>{message}</span></p>
       <p className="hidden" role="status">{spoken}</p>
 
       {ended && !playing ? (
         <section className="end">
-          <div className="outcome" role="status">
+          <div className="outcome">
             <p>{result === 'won' ? t.won(game.guesses.length) : t.lost}</p>
             <p className="answer"><span className="hidden">{t.answer} </span>{spelling}</p>
           </div>

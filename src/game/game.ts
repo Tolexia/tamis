@@ -13,6 +13,8 @@ export type Game = {
   guesses: string[];
   /** The sieve played or showed words: the game does not count in the stats. */
   helped: boolean;
+  /** Already added to the stats. */
+  counted?: boolean;
 };
 
 export type Status = 'playing' | 'won' | 'lost';
