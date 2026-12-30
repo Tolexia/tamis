@@ -1,78 +1,47 @@
-# React Wordle
+# Tamis
 
-My own Wordle game in React, including the possibility to set up the word length and start new games at will.
+*Tamis* is French for "sieve". It is a word game where **every possible word is a grain of sand**. You have five guesses to find the hidden word. Each guess shakes the sieve, and every word it rules out falls through. The last grain is the nugget.
 
-It's in french only, but it is possible to convert it to any other language following these steps : 
-* You need to search the internet for at least one words list in your language, in the same format as /src/data/francais.txt
-In option, as I did for a better user-friendly experience, I in fact searched for two lists : 
-    - one with the most used words, for word generation,
-    - one with the maximum amount of words possible, for selection validation.
-The current code in App.js is oriented for this case, but I will detail how to update it to work with only one list.
+Play it: https://tolexia.github.io/react-wordle/
 
-* The /src/data/data.json contains the most used words in my case and are stored in a variable called wordsForGen in App.js
-If you want the simplest version of a the game and use only one words list, you will work with this file only.
-- To create it from the .txt words list, you can execute the python script /src/data/genWordsListToFind.py and replace "francais.txt" by your .txt file name.
-- Once you have a data.json file, you will need to modify the App.js function genWordsData()
-    Change the lines : 
-        wordsForTest = []
-		const importWords = async (number) => {
-			const data = await require(`./data/francais_${number}.json`);
-			wordsForTest = wordsForTest.concat(data)
-		};
-    By : 
-    wordsForTest = wordsForGen
+![A game in progress: grains fall through the sieve after a guess](./public/preview.png)
 
-    It should make the deal by connecting the two variables into one.
+- Words of 4 to 10 letters, in French or English, as many games as you like.
+- One game is kept per length and language, and survives a reload.
+- Stuck? The sieve can play for you, or open once 8 words or fewer are left. A game played with help stays out of your stats.
+- Letters are marked by shape as well as tone: a solid square is in the right place, a ringed circle is in the wrong place, a hole is absent.
+- Works with a physical keyboard, by touch and with a screen reader, and respects reduced motion.
 
-* If you want the Find/Validate system like in the current code, generate the data.json with the most used words list (previous step), then:
--  Execute the genWordsListForValidation.py script on your exhaustive words list.
-It will ask you for the wanted word length, execute it for each word length you want, in this example from 4 to 10.
-- If you are a python connoisseur, it is surely possible to do it in one script, looping on the file and filling json files by word length. I'm open to suggestions.
-- I choosed to split the exhausive words lists into smaller json files by length to load only the files the game need, because the most used words represent only ~10k words meanwhile the exhaustive list represents ~150k words.
+## How it works
 
-* If you need to manually add words in a json file, just add the words to the end and execute the data_sort.py script after updated the json file name in the script.
+| Folder | Role |
+|---|---|
+| `src/game` | Rules, storage and word loading. No React, no DOM. |
+| `src/sieve` | The grains: one canvas, a heap layout, and a loop that stops when everything is at rest. |
+| `src/ui` | React components. `Round.tsx` holds one game in a reducer. |
+| `src/words` | Word lists, one file per language and length, fetched on demand. |
+| `scripts/build_words.py` | Rebuilds the lists from their sources. |
 
-* Change the labels and texts in the game (and the alphabet in the /src/components/Keybard.jsx) with your language equivalent
+The remaining words are not an estimate: after each guess, the game keeps the words that would have been marked the same way.
 
-There you go !
+## Commands
 
-## Installation
+```bash
+npm install
+npm run dev      # development server
+npm test         # rules, word lists and interface
+npm run build    # type check, then production build in dist/
+npm run words    # rebuild the word lists (downloads about 39 MB)
+npm run deploy   # build and publish to the gh-pages branch
+```
 
-In the project directory, you can run:
+## Credits
 
-### `npm install`
+| What | Source | Licence |
+|---|---|---|
+| French words to find | [Lexique 3.83](http://www.lexique.org/), Boris New and Christophe Pallier | CC BY-SA 4.0 |
+| French words accepted | [Grammalecte 7.7](https://grammalecte.net/), Olivier R. | MPL 2.0 |
+| English words | [SCOWL 2020.12.07](http://wordlist.aspell.net/), Kevin Atkinson | permissive, see notice |
+| Typeface | [Bricolage Grotesque](https://github.com/ateliertriay/bricolage), Mathieu Triay | OFL 1.1 |
 
-Install the need dependencies on your local machine. 
-
-### `npm start`
-
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
-
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
-
-
-### `npm run build`
-
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### Deployment
-
-This app uses the react-github-pages library to host the production build.
-Run `npm run deploy` once you modifications are committed/pushed to github.
-
-## Previews
-
-
-![The game](./preview_game.png)
-
-![The stats](./preview_stats.png)
-
-[Live page](https://tolexia.github.io/react-wordle/)
+The lists derived from these sources keep the licence of their source. Full notices are in [`public/licences.txt`](./public/licences.txt).
