@@ -94,7 +94,7 @@ Mesures du 30 décembre 2026, builds de production, même Chrome. Chargement en 
 | Transféré à l'ouverture, dictionnaire compris | 306 Ko | 160 Ko |
 | Infractions axe-core, accueil et partie | 5 et 6 règles, dont 2 critiques | 0 |
 | Tests | aucun actif | 37 |
-| Failles `npm audit` | plusieurs, liées à Create React App | 0 |
+| Failles `npm audit` | 81, dont 5 critiques | 0 |
 
 Chute des grains : 60 images par seconde ; processeur ralenti × 4, médiane 16,7 ms et 95e centile 33 ms. Contrastes du texte : 6,7 à 14,6.
 
