@@ -17,7 +17,11 @@ one at http://mozilla.org/MPL/2.0/.
 Derived from SCOWL 2020.12.07, http://wordlist.aspell.net/, whose notice follows
 at the end of this file.
 
-4. Typeface: Bricolage Grotesque, by Mathieu Triay
+4. 3D rendering: three.js, https://threejs.org/
+Copyright 2010-2026 three.js authors. MIT licence:
+https://github.com/mrdoob/three.js/blob/dev/LICENSE
+
+5. Typeface: Bricolage Grotesque, by Mathieu Triay
 https://github.com/ateliertriay/bricolage
 
 Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage)

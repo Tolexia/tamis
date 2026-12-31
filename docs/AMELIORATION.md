@@ -103,3 +103,23 @@ Captures dans [`captures/`](./captures) : mêmes moments, avant et après.
 Une relecture neuve du code a trouvé dix défauts, corrigés, dont trois sérieux : statistiques recomptées en changeant de longueur, Entrée qui réactivait le dernier bouton cliqué, mot joué deux fois pendant le chargement du dictionnaire.
 
 Restent à juger en main : un vrai téléphone, un vrai lecteur d'écran, le son, et le test des dix secondes par quelqu'un qui ne connaît pas le projet. En paysage sur téléphone, la page défile.
+
+## Seconde direction artistique (31 décembre 2026)
+
+Retour d'Axel : l'idée du tamis plaît, mais la direction artistique et l'animation font « cheap ». Constats : tamis réduit à trois traits, cailloux de couleurs égales posés sur une grille, aucun contact ni ombre, grand vide sur ordinateur.
+
+- **Un vrai objet** : tamis en hêtre cintré, toile métallique tissée, lumière de studio et ombres portées, rendus par three.js. Tout est modelé dans le code, sans fichier externe.
+- **Une vraie physique**, écartée à tort au départ : les grains s'entassent, sont secoués, passent la toile et roulent. Elle est écrite pour le jeu, dans `src/sieve/sand.ts`.
+- **Le tas** : sur ordinateur, le tamis occupe la moitié gauche et les mots éliminés s'entassent dessous. Survoler un grain tombé montre son mot.
+- **Les mots se lisent pendant la chute**, le nombre décroît en même temps, et la pépite tourne à la victoire.
+- **Couleurs** : surtout du quartz, quelques minéraux sombres. L'or reste réservé au mot trouvé.
+
+Mesures, mêmes conditions que plus haut (elles remplacent les lignes correspondantes) :
+
+| | Avant | Première version | Maintenant |
+|---|---|---|---|
+| Premier affichage | 2,1 s | 0,9 s | 1,0 s |
+| Transféré à l'ouverture | 306 Ko | 160 Ko | 311 Ko, dont 150 pour la 3D, chargée après l'affichage |
+| Tamis visible | – | 0,9 s | environ 2,4 s |
+
+Chute de 1 445 grains : 60 images par seconde sur ordinateur ; processeur ralenti × 4, environ 30, 95e centile 83 ms (mesuré avant le passage à un pas plus long sur appareil lent). Aucune infraction axe-core, 40 tests. Sans WebGL, le jeu se joue sans le tamis.

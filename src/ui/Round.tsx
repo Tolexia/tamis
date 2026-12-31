@@ -7,12 +7,13 @@ import { spellOut, type Texts } from '../i18n';
 import { Sieve } from '../sieve/Sieve';
 import { playNugget, playSand } from '../sound';
 import { Board } from './Board';
+import { Count } from './Count';
 import { Keyboard } from './Keyboard';
 import { Legend } from './Legend';
 import { Stats } from './Stats';
 
 const LETTER_TIME = 90; // keep in step with --letter-time in style.css
-const SIFT_TIME = 1100;
+const SIFT_TIME = 1500;
 
 type State = {
   game: Game;
@@ -183,10 +184,10 @@ export function Round({ settings, answers, stats, onStats, t }: Props) {
       </Sieve>
 
       <div className="count">
-        <p className="trail">
-          {steps.slice(0, -1).map((step, i) => <span key={i}>{step.length.toLocaleString(lang)} → </span>)}
-          <strong key={steps.length} className={fresh ? 'late' : ''}>{left.length.toLocaleString(lang)}</strong> {t.left(left.length)}
+        <p>
+          <Count value={left.length} lang={lang} delay={fresh ? revealTime : 0} /> {t.left(left.length)}
         </p>
+        {steps.length > 1 && <p className="trail">{steps.slice(0, -1).map((step) => step.length.toLocaleString(lang)).join(' → ')} →</p>}
         {playing && game.guesses.length > 0 && !peeking && (
           <button type="button" className="help" onClick={left.length <= PEEK_AT ? () => dispatch({ type: 'peek' }) : random}>
             {left.length <= PEEK_AT ? t.peek : t.random}
@@ -195,38 +196,40 @@ export function Round({ settings, answers, stats, onStats, t }: Props) {
         )}
       </div>
 
-      <div className="table">
-        <Board game={game} draft={draft} playing={playing} fresh={fresh} refused={state.refused} t={t} />
-        {game.guesses.length === 0 && (
-          <div className="intro">
-            <p>{t.rules}</p>
-            <Legend t={t} />
-            <button type="button" className="primary" onClick={random}>{t.random}</button>
-          </div>
+      <div className="play">
+        <div className="table">
+          <Board game={game} draft={draft} playing={playing} fresh={fresh} refused={state.refused} t={t} />
+          {game.guesses.length === 0 && (
+            <div className="intro">
+              <p>{t.rules}</p>
+              <Legend t={t} />
+              <button type="button" className="primary" onClick={random}>{t.random}</button>
+            </div>
+          )}
+        </div>
+
+        {/* The key makes the same message heard again when it is repeated. */}
+        <p className="message" role="alert"><span key={state.refused}>{message}</span></p>
+        <p className="hidden" role="status">{spoken}</p>
+
+        {ended && !playing ? (
+          <section className="end">
+            <div className="outcome">
+              <p>{result === 'won' ? t.won(game.guesses.length) : t.lost}</p>
+              <p className="answer"><span className="hidden">{t.answer} </span>{spelling}</p>
+            </div>
+            <div className="actions">
+              <button ref={again} type="button" className="primary" onClick={() => dispatch({ type: 'start', game: newGame(lang, length, words, game.answer) })}>
+                {t.again}
+              </button>
+              <a href={`https://${lang}.wiktionary.org/wiki/${encodeURIComponent(spelling.split(' / ')[0])}`} target="_blank" rel="noreferrer">{t.define}</a>
+            </div>
+            {game.helped ? <p className="note">{t.helped}</p> : <Stats stats={stats} t={t} />}
+          </section>
+        ) : (
+          <Keyboard lang={lang} marks={marks} onKey={press} t={t} />
         )}
       </div>
-
-      {/* The key makes the same message heard again when it is repeated. */}
-      <p className="message" role="alert"><span key={state.refused}>{message}</span></p>
-      <p className="hidden" role="status">{spoken}</p>
-
-      {ended && !playing ? (
-        <section className="end">
-          <div className="outcome">
-            <p>{result === 'won' ? t.won(game.guesses.length) : t.lost}</p>
-            <p className="answer"><span className="hidden">{t.answer} </span>{spelling}</p>
-          </div>
-          <div className="actions">
-            <button ref={again} type="button" className="primary" onClick={() => dispatch({ type: 'start', game: newGame(lang, length, words, game.answer) })}>
-              {t.again}
-            </button>
-            <a href={`https://${lang}.wiktionary.org/wiki/${encodeURIComponent(spelling.split(' / ')[0])}`} target="_blank" rel="noreferrer">{t.define}</a>
-          </div>
-          {game.helped ? <p className="note">{t.helped}</p> : <Stats stats={stats} t={t} />}
-        </section>
-      ) : (
-        <Keyboard lang={lang} marks={marks} onKey={press} t={t} />
-      )}
     </main>
   );
 }

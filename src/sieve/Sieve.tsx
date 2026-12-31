@@ -1,5 +1,5 @@
-import { useEffect, useRef, type ReactNode } from 'react';
-import { SieveScene } from './scene';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import type { SieveScene } from './scene';
 
 type Props = {
   /** Changes when a new game starts. */
@@ -13,52 +13,57 @@ type Props = {
   children?: ReactNode;
 };
 
-const calm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+/** Keep in step with the two-column layout in style.css. */
+const TALL = '(min-width: 1000px) and (min-height: 540px)';
 
-/** The band that holds the grains. Decorative: the count is also given as text. */
+/** The sieve and its sand. Decorative: the count is also given as text, and the game plays without it. */
 export function Sieve({ gameId, steps, spellings, won, revealTime, children }: Props) {
-  const canvas = useRef<HTMLCanvasElement>(null);
   const band = useRef<HTMLDivElement>(null);
-  const scene = useRef<SieveScene | null>(null);
+  const [scene, setScene] = useState<SieveScene | null>(null);
   const shown = useRef({ gameId: '', count: 0 });
 
+  // The 3D code comes after the first display.
   useEffect(() => {
-    const current = new SieveScene(canvas.current!, calm);
-    scene.current = current;
-    const fit = () => {
-      const { x, y, width, height } = band.current!.getBoundingClientRect();
-      current.resize(document.documentElement.clientWidth, window.innerHeight, { x: x + 14, y: y + window.scrollY, width: width - 28, height: height - 8 });
-    };
-    fit();
-    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fit);
-    observer?.observe(band.current!);
-    observer?.observe(document.documentElement);
-    window.addEventListener('resize', fit);
+    if (!('WebGL2RenderingContext' in window)) return;
+    let current = true;
+    import('./scene').then(({ sieveScene }) => current && setScene(sieveScene())).catch(() => {});
     return () => {
-      observer?.disconnect();
-      window.removeEventListener('resize', fit);
-      current.destroy();
-      shown.current = { gameId: '', count: 0 };
+      current = false;
     };
   }, []);
 
   useEffect(() => {
-    const current = scene.current!;
+    if (!scene) return;
+    band.current!.prepend(scene.host);
+    const fit = () => {
+      const { x, y, width, height } = band.current!.getBoundingClientRect();
+      scene.resize(document.documentElement.clientWidth, window.innerHeight, { x, y: y + window.scrollY, width, height }, window.matchMedia(TALL).matches);
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(band.current!);
+    observer.observe(document.documentElement);
+    window.addEventListener('resize', fit);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', fit);
+      scene.stop();
+      shown.current = { gameId: '', count: 0 };
+    };
+  }, [scene]);
+
+  useEffect(() => {
+    if (!scene) return;
     if (shown.current.gameId !== gameId) {
       // A resumed game shows its sieve as it was left.
       const resumed = steps.length > 1;
-      current.fill(steps[0], !resumed, spellings);
-      if (resumed) current.sift(steps.at(-1)!, 0, won, true);
+      scene.fill(steps[0], !resumed, spellings);
+      if (resumed) scene.sift(steps.at(-1)!, 0, won, true);
     } else if (shown.current.count !== steps.length) {
-      current.sift(steps.at(-1)!, revealTime, won);
+      scene.sift(steps.at(-1)!, revealTime, won);
     }
     shown.current = { gameId, count: steps.length };
-  }, [gameId, steps, spellings, won, revealTime]);
+  }, [scene, gameId, steps, spellings, won, revealTime]);
 
-  return (
-    <div className="sieve" ref={band}>
-      <canvas ref={canvas} aria-hidden="true" />
-      {children}
-    </div>
-  );
+  return <div className="sieve" ref={band}>{children}</div>;
 }
