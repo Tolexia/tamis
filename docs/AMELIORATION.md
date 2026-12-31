@@ -122,4 +122,4 @@ Mesures, mêmes conditions que plus haut (elles remplacent les lignes correspond
 | Transféré à l'ouverture | 306 Ko | 160 Ko | 311 Ko, dont 150 pour la 3D, chargée après l'affichage |
 | Tamis visible | – | 0,9 s | environ 2,4 s |
 
-Chute de 1 445 grains : 60 images par seconde sur ordinateur ; processeur ralenti × 4, environ 30, 95e centile 83 ms (mesuré avant le passage à un pas plus long sur appareil lent). Aucune infraction axe-core, 40 tests. Sans WebGL, le jeu se joue sans le tamis.
+Chute de 1 445 grains : 60 images par seconde sur ordinateur ; processeur ralenti × 4, trois passages : médiane 17 ms, 95e centile de 33 à 83 ms. Le son suit la secousse, mais n'a pas été jugé à l'oreille. Aucune infraction axe-core, 40 tests. Sans WebGL, le jeu se joue sans le tamis.
