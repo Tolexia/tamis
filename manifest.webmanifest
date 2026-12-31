@@ -1,0 +1,1 @@
+{ "name": "Tamis", "short_name": "Tamis", "start_url": ".", "display": "standalone", "background_color": "#a9c7d8", "theme_color": "#a9c7d8", "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }] }
