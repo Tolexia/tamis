@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "description": "A word game where every guess sifts the dictionary: one grain of sand per possible word.",
-  "homepage": "https://tolexia.github.io/react-wordle/",
+  "homepage": "https://tolexia.github.io/tamis/",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

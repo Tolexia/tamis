@@ -27,7 +27,7 @@ export function About({ stats, t, onClose }: { stats: Data; t: Texts; onClose: (
           <li><a href="http://wordlist.aspell.net/">SCOWL 2020.12.07</a>, Kevin Atkinson</li>
           <li><a href="https://threejs.org/">three.js</a>, MIT</li>
           <li><a href="https://github.com/ateliertriay/bricolage">Bricolage Grotesque</a>, Mathieu Triay, OFL 1.1</li>
-          <li><a href="https://www.axelcroize-webdev.fr/">Axel Croizé</a>, <a href="https://github.com/Tolexia/react-wordle">GitHub</a></li>
+          <li><a href="https://www.axelcroize-webdev.fr/">Axel Croizé</a>, <a href="https://github.com/Tolexia/tamis">GitHub</a></li>
         </ul>
         <p><a href="./licences.txt">{t.licences}</a></p>
       </div>

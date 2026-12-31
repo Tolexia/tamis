@@ -123,3 +123,7 @@ Mesures, mêmes conditions que plus haut (elles remplacent les lignes correspond
 | Tamis visible | – | 0,9 s | environ 2,4 s |
 
 Chute de 1 445 grains : 60 images par seconde sur ordinateur ; processeur ralenti × 4, trois passages : médiane 17 ms, 95e centile de 33 à 83 ms. Le son suit la secousse, mais n'a pas été jugé à l'oreille. Aucune infraction axe-core, 40 tests. Sans WebGL, le jeu se joue sans le tamis.
+
+## Adresse
+
+Le 31 décembre 2026, Axel a décidé de renommer le dépôt en `tamis`. Le jeu est publié sur https://tolexia.github.io/tamis/. L'ancienne adresse du site ne redirige pas ; celle du dépôt, si, tant qu'aucun nouveau dépôt ne reprend le nom `react-wordle`.

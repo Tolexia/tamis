@@ -2,7 +2,7 @@
 
 *Tamis* is French for "sieve". It is a word game where **every possible word is a grain of sand**. You have five guesses to find the hidden word. Each guess shakes the sieve, and every word it rules out falls through. The last grain is the nugget.
 
-Play it: https://tolexia.github.io/react-wordle/
+Play it: https://tolexia.github.io/tamis/
 
 ![A game in progress: grains fall through the sieve after a guess](./public/preview.png)
 
